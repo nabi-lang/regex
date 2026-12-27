@@ -331,8 +331,8 @@ impl Regex {
         let from = start;
         if (self.c[0].flags & R_INNER) != 0u32 {
             let r = self.inner(h, start);
-            if r[0] != GAVE_UP { return r[0] >= 0i64; }
-            from = r[1] as usize;
+            if r.0 != GAVE_UP { return r.0 >= 0i64; }
+            from = r.1 as usize;
         }
         let e = self.c[0].fdfa.forward(h, from, h.len(), anchored, true, self.c[0].pf);
         if e != GAVE_UP { return e >= 0i64; }
@@ -412,8 +412,8 @@ impl Regex {
         let from = start;
         if (self.c[0].flags & R_INNER) != 0u32 {
             let r = self.inner(h, start);
-            if r[0] != GAVE_UP { return if r[0] >= 0i64 { Match { h: h, s: r[0] as usize, e: r[1] as usize } } else { none }; }
-            from = r[1] as usize;
+            if r.0 != GAVE_UP { return if r.0 >= 0i64 { Match { h: h, s: r.0 as usize, e: r.1 as usize } } else { none }; }
+            from = r.1 as usize;
         }
         let e = self.c[0].fdfa.forward(h, from, h.len(), anchored, false, self.c[0].pf);
         if e == -1i64 { return none; }
@@ -468,25 +468,25 @@ impl Regex {
     }
 
     /// The leftmost-first match from `start` by way of the inner literal:
-    /// `[start, end]`, `[-1, _]` for none, or `[GAVE_UP, at]` to go on
+    /// `(start, end)`, `(-1, _)` for none, or `(GAVE_UP, at)` to go on
     /// with the plain search from `at` (a DFA gave up, or the literal
     /// keeps leading to failed tries: past a budget linear in the
     /// haystack, the plain search keeps the whole search linear).
-    fn inner(self, h: str, start: usize) -> List<i64> {
+    fn inner(self, h: str, start: usize) -> (i64, i64) {
         let n = h.len();
         let budget = 4 * (n - start) + 256;
         let at = start;
         loop {
             let i = self.c[0].inl.find(h, at, n);
-            if i < 0i64 { return [-1i64, 0i64]; }
+            if i < 0i64 { return (-1i64, 0i64); }
             let s = self.c[0].idfa.backward(h, start, i as usize);
-            if s == GAVE_UP { return [GAVE_UP, start as i64]; }
+            if s == GAVE_UP { return (GAVE_UP, start as i64); }
             if s >= 0i64 {
                 let e = self.c[0].fdfa.forward(h, s as usize, n, true, false, pkg::prefilter::empty());
-                if e == GAVE_UP { return [GAVE_UP, start as i64]; }
-                if e >= 0i64 { return [s, e]; }
+                if e == GAVE_UP { return (GAVE_UP, start as i64); }
+                if e >= 0i64 { return (s, e); }
                 let used = self.c[0].fdfa.scanned(s as usize) + (i - s) as usize;
-                if used >= budget { return [GAVE_UP, (i + 1i64)]; }
+                if used >= budget { return (GAVE_UP, i + 1i64); }
                 budget -= used;
             }
             at = i as usize + 1;
