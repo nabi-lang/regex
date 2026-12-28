@@ -2,6 +2,11 @@
 
 All notable changes to this package. Versions follow semver, independent of the Nabi toolchain.
 
+## 0.2.1 (2026-12-28)
+
+- Searches by way of a literal inside the pattern are about 5% faster: a
+  try no longer allocates.
+
 ## 0.2.0 (2026-12-10)
 
 - Builds with the Nabi 0.2 series (`toolchain: "0.2"`). Projects on 0.1

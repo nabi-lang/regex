@@ -1,6 +1,6 @@
 Package {
     name: "regex",
-    version: "0.2.0",
+    version: "0.2.1",
     nabi_version: "0.2.0",
     toolchain: "0.2",
     description: "Regular expressions in linear time: Thompson NFA, lazy DFA and PikeVM, Unicode classes and case folding, captures, replace, split, RegexSet",
